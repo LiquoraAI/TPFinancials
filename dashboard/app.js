@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const rows = snapshot.rows,
   names = [...new Set(rows.map((r) => r.name))];
-const colors = ["#2563eb", "#00a38d", "#8756cf", "#ed9030", "#d84e7c"];
+const colors = ["#5947df", "#0ca68c", "#3987e6", "#f39742", "#df5d89"];
 const color = (n) => colors[names.indexOf(n)];
 const periods = [...new Set(rows.map((r) => r.p))]
   .filter((p) => p >= "20221")
@@ -131,14 +131,55 @@ function render() {
   if (available.length < active.length)
     $("caption").textContent += " · 已披露 " + available.length + " 家";
   const data = available.map((n) => ({ n, v: values(n, p), r: find(n, p) }));
-  $("summary").innerHTML = [0, 2, 4]
+  function change(v, b, points = false) {
+    if (!Number.isFinite(v) || !Number.isFinite(b) || (!points && !b))
+      return "—";
+    const delta = points ? v - b : ((v - b) / Math.abs(b)) * 100;
+    return `<b class="${delta > 0 ? "up" : delta < 0 ? "down" : ""}">${delta > 0 ? "+" : ""}${delta.toFixed(2)}${points ? "" : "%"}</b>`;
+  }
+  const total = (t, i) => {
+    const items = available.map((n) => values(n, t));
+    const sum = (j) => items.reduce((a, r) => a + r[j], 0);
+    return items.length ? (i === 5 ? (100 * sum(2)) / sum(0) : sum(i)) : NaN;
+  };
+  function spark(i) {
+    const points = periods
+      .filter((t) => t <= p && (single || t[4] === p[4]))
+      .slice(0, single ? 8 : 5)
+      .reverse()
+      .map((t) => total(t, i));
+    if (points.length < 2 || !points.every(Number.isFinite)) return "";
+    const low = Math.min(...points),
+      span = Math.max(...points) - low || 1;
+    const path = points.map((v, k) => [
+      3 + (k * 94) / (points.length - 1),
+      35 - (29 * (v - low)) / span,
+    ]);
+    const c =
+      metric === i
+        ? "#fff"
+        : { 0: colors[0], 2: colors[1], 5: colors[2], 6: colors[3] }[i];
+    const d = "M" + path.join(" L");
+    return `<svg viewBox="0 0 100 44" aria-hidden="true"><defs><linearGradient id="s${i}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".26"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}V44H3Z" fill="url(#s${i})"/><path d="${d}" stroke="${c}" stroke-width="2.3" stroke-linejoin="round" fill="none"/><circle cx="97" cy="${path.at(-1)[1]}" r="2.8" fill="${c}"/></svg>`;
+  }
+  $("summary").innerHTML = [0, 2, 5, 6]
     .map((i) => {
-      const leader = data
-        .filter((d) => Number.isFinite(d.v[i]))
-        .sort((a, b) => b.v[i] - a.v[i])[0];
-      return `<div><small>${labels[i]}最高</small><strong>${leader ? fmt(leader.v[i], i) : "—"}</strong><span>${i === 4 ? "" : "亿元 · "}${leader?.n || ""}</span></div>`;
+      const v = total(p, i);
+      const title = i === 5 ? "整体归母净利率" : labels[i] + "合计";
+      return `<button data-i="${i}" class="${metric === i ? "chosen" : ""}" title="查看${labels[i]}对比">${title}<strong>${fmt(v, i)}${i === 5 ? "" : "<em>亿</em>"}</strong><small>同比 ${change(v, total(p - 10, i), i === 5)}${i === 5 && Number.isFinite(total(p - 10, i)) ? " 个百分点" : ""}</small>${spark(i)}</button>`;
     })
     .join("");
+  $("summary")
+    .querySelectorAll("button")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          metric = sort = +b.dataset.i;
+          dir = -1;
+          setup();
+        }),
+    );
+  $("rank").textContent = labels[metric] + "排名";
   const nums = data.map((d) => d.v[metric]).filter(Number.isFinite);
   if (!data.length) $("caption").textContent += " · 请切换公司或报告期";
   const min = Math.min(0, ...nums),
@@ -153,11 +194,16 @@ function render() {
   $("bars").innerHTML =
     data
       .sort(compare(metric, -1))
-      .map(({ n, v }) => {
+      .map(({ n, v }, index) => {
         const x = v[metric] || 0;
-        return `<div class="bar"><span>${n}</span><div class="track"><div style="left:${(Math.min(0, x) - min) * scale}%;width:${Math.abs(x) * scale}%;background:${color(n)}"></div></div><b>${fmt(v[metric], metric)}</b></div>`;
+        return `<div class="bar"><small>0${index + 1}</small><span>${n}</span><div class="track"><div style="left:${(Math.min(0, x) - min) * scale}%;width:${Math.abs(x) * scale}%;background:${color(n)}"></div></div><b>${fmt(v[metric], metric)}</b><div>${change(v[metric], values(n, p - 10)[metric], unit(metric) === "%")}</div></div>`;
       })
       .join("") || "<p>所选公司暂无本期数据</p>";
+  if (data.length)
+    $("bars").insertAdjacentHTML(
+      "afterbegin",
+      `<div class="bar"><span>公司</span><div>本期</div><div>${unit(metric) === "%" ? "同比变化¹" : "同比"}</div></div>`,
+    );
   const cols = labels.slice(0, single ? 15 : 17);
   data.sort(compare(sort, dir));
   $("grid").innerHTML =
@@ -239,12 +285,19 @@ function chart(active, p) {
   let hi = Math.max(0, ...nums),
     lo = Math.min(0, ...nums);
   if (hi === lo) hi++;
+  const step = 10 ** Math.floor(Math.log10((hi - lo) / 4));
+  const tick = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20]
+    .map((k) => k * step)
+    .find((t) => Math.floor(lo / t) * t + 4 * t >= hi);
+  lo = Math.floor(lo / tick) * tick;
+  hi = lo + 4 * tick;
   const x = (i) =>
     dates.length === 1 ? w / 2 : 53 + ((w - 78) * i) / (dates.length - 1);
   const y = (v) => 14 + ((hi - v) / (hi - lo)) * 186;
   $("trend").textContent =
     labels[metric] + (single ? " · 逐季走势" : " · 历年同期");
-  $("unit").textContent = unit(metric);
+  $("unit").textContent =
+    unit(metric) === "%" ? "¹ 变化单位为百分点" : "单位 · " + unit(metric);
   let svg = `<svg width="100%" height="${h}" font-size="11" fill="#657990">`;
   for (let i = 0; i <= 4; i++) {
     const v = lo + ((hi - lo) * i) / 4;

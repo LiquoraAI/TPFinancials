@@ -3,105 +3,166 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>TP 财报对比 · Liquora</title>
+  /><title>TP 财报观察 · Liquora AI</title
+  ><link rel="icon" href="logo.png" />
   <style>
     * {
       box-sizing: border-box;
     }
+    :root {
+      --ink: #191b32;
+      --sub: #686d83;
+      --line: #e6e7ef;
+      --accent: #5546df;
+    }
     body {
       margin: 0;
-      background: #f3f6fa;
-      color: #16283e;
+      background: #f6f7fb;
+      color: var(--ink);
       font:
-        14px/1.6 -apple-system,
+        14px/1.5 -apple-system,
+        BlinkMacSystemFont,
         "PingFang SC",
         sans-serif;
       font-variant-numeric: tabular-nums;
     }
-    header {
-      background: #10233c;
-      color: white;
-    }
     main,
     nav {
-      max-width: 1320px;
+      width: min(1280px, 92%);
       margin: auto;
-      padding: 0 4%;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid var(--line);
     }
     nav,
     .row,
     .controls,
     .legend,
-    .bar {
+    .group,
+    .scope {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
     }
     nav {
       height: 64px;
-      font-size: 17px;
-      font-weight: 600;
+      font-size: 19px;
+      letter-spacing: -0.7px;
+      font-weight: 750;
+      gap: 5px;
     }
-    nav small {
-      color: #96adc6;
-      font-weight: 400;
-      letter-spacing: 2px;
+    nav img {
+      margin: -6px 0 0 -6px;
     }
-    .right {
+    nav span {
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      font-weight: 550;
+      margin-left: 15px;
+      border-left: 1px solid #d8daea;
+      padding-left: 20px;
+    }
+    #update {
       margin-left: auto;
+      letter-spacing: 0;
+      font-weight: 400;
     }
-    h1 {
-      font-size: 28px;
-      letter-spacing: -1px;
-      margin: 0;
-    }
-    h2 {
-      font-size: 17px;
-      margin: 0;
-    }
-    small,
-    .sub,
-    footer {
-      font-size: 12px;
-      color: #63758d;
-    }
-    button,
-    select {
-      background: white;
-      color: inherit;
-      cursor: pointer;
-      padding: 8px 12px;
-      border: 1px solid #dae2ec;
-      border-radius: 8px;
-      font: inherit;
-    }
-    button:hover,
-    select:hover {
-      border-color: #3572df;
-    }
-    .on,
-    #download {
-      background: #205dd7;
-      color: white;
-      border-color: #205dd7;
+    #update:before {
+      content: "";
+      display: inline-block;
+      background: #13ad87;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 8px;
     }
     .row {
       justify-content: space-between;
+      flex-wrap: wrap;
     }
     .intro {
-      margin: 30px 0 20px;
+      margin: 26px 0 18px;
+    }
+    h1,
+    h2 {
+      margin: 0;
+      letter-spacing: -0.6px;
+    }
+    h1 {
+      font-size: 28px;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    small,
+    #caption,
+    footer {
+      color: var(--sub);
+      font-size: 12px;
+    }
+    #caption {
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    button,
+    select {
+      font: inherit;
+      font-weight: 500;
+      color: inherit;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 9px;
+      cursor: pointer;
+      padding: 9px 13px;
+    }
+    button:hover,
+    select:hover {
+      border-color: #b5aafa;
+    }
+    .group {
+      gap: 0;
+      background: #e9eaf2;
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .group button {
+      border: 0;
+      background: none;
+      padding: 7px 14px;
+      color: var(--sub);
+    }
+    .group .on {
+      color: var(--ink);
+      background: white;
+      box-shadow: 0 1px 4px #2123451a;
+      border-radius: 7px;
+    }
+    #download {
+      background: var(--ink);
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .legend {
-      margin-bottom: 18px;
+      flex-wrap: wrap;
       gap: 7px;
+      margin-bottom: 18px;
     }
     .legend button {
-      padding: 6px 11px;
+      padding: 5px 11px;
+      border-radius: 20px;
       font-size: 13px;
     }
+    .legend button:last-child {
+      background: none;
+      border: none;
+      color: var(--accent);
+    }
     .off {
-      opacity: 0.5;
+      opacity: 0.45;
+      text-decoration: line-through;
     }
     i {
       display: inline-block;
@@ -110,79 +171,154 @@
       border-radius: 50%;
       margin-right: 7px;
     }
-    section {
-      background: white;
-      border: 1px solid #e0e6ef;
-      border-radius: 14px;
-      padding: 21px;
-      min-width: 0;
-      box-shadow: 0 3px 6px #24466a04;
-    }
+    #summary,
     .charts {
       display: grid;
-      grid-template-columns: 1fr 1.34fr;
       gap: 16px;
       margin-bottom: 16px;
     }
-    .bar {
-      margin-top: 22px;
-      flex-wrap: nowrap;
+    #summary {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    #summary button,
+    section {
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 8px #36356f04;
+      border-radius: 16px;
+      min-width: 0;
+    }
+    #summary button {
+      position: relative;
+      text-align: left;
+      padding: 17px 20px;
+      overflow: hidden;
+      color: var(--sub);
       font-size: 13px;
     }
-    .bar span {
-      width: 62px;
+    #summary button:hover {
+      border-color: #887aff;
     }
-    .bar b {
-      text-align: right;
-      width: 75px;
+    #summary strong {
+      display: block;
+      font-size: 32px;
+      letter-spacing: -1px;
+      color: var(--ink);
+      line-height: 1.25;
+      margin: 6px 0 8px;
     }
-    .track {
-      flex: 1;
-      background: #f4f7fb;
-      height: 17px;
-      position: relative;
-      border-radius: 4px;
+    #summary strong em {
+      font: normal 13px sans-serif;
+      letter-spacing: 0;
+      margin-left: 5px;
     }
-    .track div {
-      height: 100%;
+    #summary svg {
       position: absolute;
-      border-radius: 4px;
+      right: 6%;
+      bottom: 19px;
+      width: 33%;
+    }
+    #summary .chosen {
+      background: linear-gradient(115deg, #493bcc, #6856f1);
+      border-color: transparent;
+      color: #ebe9ff;
+    }
+    #summary .chosen strong,
+    #summary .chosen small,
+    #summary .chosen b {
+      color: white;
+    }
+    .up {
+      color: #ce4753;
+    }
+    .down {
+      color: #00836a;
+    }
+    .charts {
+      grid-template-columns: 1.4fr 1fr;
+    }
+    section {
+      padding: 20px 22px;
     }
     #plot {
       position: relative;
-      margin-top: 12px;
-    }
-    svg {
-      display: block;
+      margin-top: 13px;
     }
     #tip {
       position: absolute;
-      background: #10233cf5;
+      background: #191b32f5;
       color: white;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 10px 14px;
       top: 5px;
       font-size: 12px;
       pointer-events: none;
+      line-height: 1.8;
+    }
+    #metric {
+      font-size: 13px;
+      padding: 7px 9px;
+    }
+    #unit {
+      margin-left: 6px;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 18px 64px 1fr 74px 78px;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      text-align: right;
+      height: 44px;
+    }
+    .bar span,
+    .bar small {
+      text-align: left;
+    }
+    .bar small {
+      color: #9294aa;
+    }
+    .track {
+      background: #f4f5fa;
+      height: 10px;
+      position: relative;
+      border-radius: 4px;
+    }
+    .track div {
+      position: absolute;
+      height: 100%;
+      border-radius: 4px;
+    }
+    .bar:first-child {
+      height: 33px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .bar:first-child span {
+      grid-column: 1/4;
+    }
+    #bars {
+      margin-top: 7px;
     }
     .scroll {
       overflow: auto;
-      margin: 14px -21px -10px;
+      margin: 15px -22px -12px;
     }
     table {
       border-collapse: collapse;
       white-space: nowrap;
       width: 100%;
+      font-size: 13px;
     }
     td,
     th {
       text-align: right;
-      padding: 12px 16px;
-      border-bottom: 1px solid #eef2f7;
+      padding: 11px 15px;
+      border-bottom: 1px solid #eff0f6;
     }
     th {
-      background: #f6f8fb;
-      color: #566983;
+      background: #f8f9fc;
+      color: var(--sub);
       font-size: 12px;
       cursor: pointer;
       font-weight: 500;
@@ -193,283 +329,183 @@
       position: sticky;
       left: 0;
       background: white;
+      box-shadow: 4px 0 7px -6px #21213f44;
     }
     th:first-child {
-      background: #f6f8fb;
+      background: #f8f9fc;
     }
     tr:hover td,
     .active {
-      background: #f3f7ff;
+      background: #f5f5ff;
     }
     a,
     .active {
-      color: #205dd7;
+      color: var(--accent);
       text-decoration: none;
     }
     a:hover {
       text-decoration: underline;
     }
     footer {
-      margin: 20px 0 36px;
+      margin: 22px 0 40px;
     }
     summary {
       cursor: pointer;
     }
-    .up {
-      color: #c54238;
+    @media (max-width: 1060px) {
+      .charts {
+        grid-template-columns: 1fr 1fr;
+      }
+      .bar {
+        grid-template-columns: 15px 58px 1fr 67px 70px;
+        gap: 4px;
+      }
+      #summary svg {
+        width: 26%;
+      }
     }
-    .down {
-      color: #008477;
-    }
-    @media (max-width: 850px) {
+    @media (max-width: 890px) {
+      #summary {
+        grid-template-columns: 1fr 1fr;
+      }
       .charts {
         grid-template-columns: 1fr;
       }
-      nav small {
+      #summary svg {
+        width: 34%;
+      }
+    }
+    @media (max-width: 600px) {
+      nav span {
         display: none;
       }
-      .controls {
-        gap: 5px;
+      nav {
+        height: 55px;
+        font-size: 17px;
       }
-      button,
-      select {
-        font-size: 13px;
-        padding: 7px 9px;
-      }
-      section {
-        padding: 16px;
-      }
-      .scroll {
-        margin: 12px -16px -6px;
+      #update {
+        font-size: 11px;
       }
       .intro {
-        margin: 18px 0;
+        margin: 16px 0 12px;
       }
       h1 {
         font-size: 23px;
       }
-      .legend {
+      .controls {
         gap: 5px;
+        justify-content: space-between;
+        width: 100%;
+        font-size: 12px;
+      }
+      .group button,
+      button,
+      select {
+        padding: 7px;
+      }
+      .legend {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin-bottom: 12px;
       }
       .legend button {
         font-size: 12px;
-        padding: 6px;
+        padding: 5px;
       }
-      nav {
-        height: 55px;
+      #summary,
+      .charts {
+        gap: 10px;
+        margin-bottom: 10px;
       }
-    }
-
-    body {
-      background: #f7f9fd;
-      color: #122241;
-      font-family:
-        "Noto Sans SC Variable",
-        "Microsoft YaHei",
-        system-ui,
-        -apple-system,
-        "PingFang SC",
-        sans-serif;
-    }
-    header {
-      background: white;
-      color: #07152f;
-      border-bottom: 1px solid #e7eaf1;
-    }
-    nav {
-      font-size: 20px;
-      font-weight: 750;
-      letter-spacing: -0.6px;
-      gap: 5px;
-    }
-    nav img {
-      margin: -6px 0 0 -6px;
-    }
-    nav small {
-      color: #667085;
-      font-size: 11px;
-      letter-spacing: 1.8px;
-    }
-    #update {
-      color: #667085 !important;
-      font-weight: 450;
-      letter-spacing: 0;
-    }
-    #update:before {
-      content: "";
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      background: #10ae82;
-      border-radius: 50%;
-      margin-right: 7px;
-    }
-    .intro {
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(ellipse at 90% 125%, #4d47ab, transparent 49%),
-        linear-gradient(110deg, #061831, #0e295a);
-      color: white;
-      padding: 23px 27px 25px;
-      border-radius: 19px;
-      margin: 22px 0 17px;
-    }
-    .intro:before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-radial-gradient(
-        ellipse 56% 135% at 78% -65%,
-        transparent 0 12px,
-        #a3dfff20 13px,
-        transparent 14px
-      );
-      mask-image: linear-gradient(90deg, transparent 10%, black);
-    }
-    .intro > * {
-      position: relative;
-    }
-    .intro .sub {
-      color: #bbc9e3;
-      margin-top: 3px;
-    }
-    .controls {
-      gap: 5px;
-    }
-    .intro button,
-    .intro select {
-      color: white;
-      background: #ffffff12;
-      border-color: #ffffff35;
-    }
-    .intro option {
-      color: #122241;
-    }
-    .intro .on {
-      background: white;
-      color: #14376d;
-    }
-    #download {
-      background: #2364e8;
-      border-color: #3978fb;
-      margin-left: 5px;
-    }
-    #summary {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      border-top: 1px solid #ffffff24;
-      padding-top: 14px;
-      margin-top: 6px;
-    }
-    #summary small {
-      color: #ccdaf5;
-      display: block;
-    }
-    #summary strong {
-      font-size: 23px;
-      letter-spacing: -0.4px;
-      margin-right: 9px;
-    }
-    #summary span {
-      font-size: 12px;
-      color: #d3e2ff;
-    }
-    section {
-      border-radius: 17px;
-      border-color: #e7eaf1;
-      box-shadow: 0 5px 18px #14285705;
-    }
-    .legend button {
-      border-radius: 20px;
-    }
-    .track,
-    .track div {
-      border-radius: 5px;
-    }
-    .track {
-      height: 14px;
-    }
-    .bar {
-      margin-top: 23px;
-    }
-    @media (max-width: 700px) {
-      .intro {
-        padding: 16px;
-        margin: 14px 0;
-      }
-      .intro button,
-      .intro select {
-        padding: 6px;
+      #summary button {
+        padding: 12px;
         font-size: 12px;
       }
       #summary strong {
-        font-size: 17px;
-        display: block;
-        margin: 0;
+        font-size: 24px;
       }
-      #summary small {
-        font-size: 11px;
+      #summary svg {
+        width: 31%;
+        bottom: 32px;
+        right: 5%;
       }
-      #summary {
-        gap: 4px;
+      section {
+        padding: 15px;
       }
-      nav {
-        font-size: 17px;
+      .scroll {
+        margin: 12px -15px -10px;
       }
-      #update {
-        font-size: 11px !important;
+      h2 {
+        font-size: 15px;
       }
-    }</style
-  ><link rel="icon" href="logo.png" />
+      .bar {
+        font-size: 12px;
+      }
+      #metric {
+        max-width: 48%;
+      }
+      #unit {
+        font-size: 10px;
+      }
+      #download svg {
+        display: none;
+      }
+    }
+  </style>
   <header>
     <nav>
-      <img src="logo.png" width="44" height="44" alt="" />Liquora AI
-      <small>　/　 TP FINANCIALS</small
-      ><span
-        class="right"
-        style="font-size: 12px; color: #bcd0e6"
-        id="update"
-      ></span>
+      <img src="logo.png" width="44" alt="" />Liquora AI<span
+        >TP Financials</span
+      ><small id="update"></small>
     </nav>
   </header>
   <main>
     <div class="row intro">
       <div>
-        <h1>电商代运营财报对比</h1>
-        <div class="sub" id="caption"></div>
+        <h1>电商代运营财报观察</h1>
+        <div id="caption"></div>
       </div>
       <div class="controls">
-        <select id="period" aria-label="报告期"></select
-        ><button id="cum">累计</button><button id="single">单季度</button
-        ><button id="download">↓ 导出 CSV</button>
+        <select id="period" aria-label="报告期"></select>
+        <div class="group">
+          <button id="cum">累计</button><button id="single">单季度</button>
+        </div>
+        <button id="download">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4" /></svg
+          >导出 CSV
+        </button>
       </div>
-      <div id="summary"></div>
     </div>
-    <div class="legend" id="legend"></div>
+    <div id="legend" class="legend"></div>
+    <div id="summary"></div>
     <div class="charts">
       <section>
         <div class="row">
-          <h2>公司对比</h2>
+          <div><h2 id="trend"></h2></div>
           <select id="metric" aria-label="对比指标"></select>
         </div>
-        <div id="bars"></div>
+        <div id="plot"></div>
       </section>
       <section>
-        <div class="row">
-          <h2 id="trend"></h2>
+        <div class="row" style="min-height: 35px">
+          <h2 id="rank"></h2>
           <small id="unit"></small>
         </div>
-        <div id="plot"></div>
+        <div id="bars"></div>
       </section>
     </div>
     <section>
       <div class="row">
-        <h2>财务指标明细</h2>
-        <small>金额单位为亿元人民币 · 点击表头排序 · 向右滑动查看更多</small>
+        <h2>财务明细</h2>
+        <small>金额单位为亿元 · 点击表头排序 · 左右滑动查看更多</small>
       </div>
       <div class="scroll"><table id="grid"></table></div>
     </section>
@@ -480,7 +516,7 @@
           数据来自东方财富数据中心的主要财务指标、利润表、资产负债表和现金流量表。各行可查看对应定期报告。采用上市公司合并报表，含自有品牌等业务。经销和服务费模式的收入确认方式不同，规模对比需结合毛利率解读。
         </p>
         <p>
-          累计值从年初算起。单季度流量取本期累计减上期累计，第四季度取全年减前三季度。毛利率和归母净利率分别以毛利、归母净利润除以营业总收入。同比用本期与上年同期之差除以上年同期绝对值，基数为零或数据缺失显示
+          摘要按所选且已披露的公司合计，整体归母净利率为归母净利润合计除以营收合计。迷你图展示历年同期或最近八个单季。累计值从年初算起。单季度流量取本期累计减上期累计，第四季度取全年减前三季度。毛利率和归母净利率分别以毛利、归母净利润除以营业总收入。同比用本期与上年同期之差除以上年同期绝对值，基数为零或数据缺失显示
           —。资产负债类为期末值，加权 ROE 和总资产周转率仅展示累计值。若羽臣
           2022 年报、2024 半年报及三季报、青木科技 2022
           年报的部分数据采用次年报告列示的同期值，点击“调整后”查看。历史数据可能受追溯调整影响，以公告为准。
