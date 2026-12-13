@@ -1,0 +1,9 @@
+[Unit]
+Description=Check for new TP filings twice daily
+
+[Timer]
+OnCalendar=*-*-* 08,20:15:00 Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target
