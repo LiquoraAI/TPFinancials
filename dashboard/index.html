@@ -27,7 +27,7 @@
       font-variant-numeric: tabular-nums;
     }
     main,
-    nav {
+    .tp-header {
       width: min(1280px, 92%);
       margin: auto;
     }
@@ -35,7 +35,7 @@
       background: white;
       border-bottom: 1px solid var(--line);
     }
-    nav,
+    .tp-header,
     .row,
     .controls,
     .legend,
@@ -45,23 +45,45 @@
       align-items: center;
       gap: 10px;
     }
-    nav {
-      height: 64px;
+    .tp-header {
+      min-height: 64px;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 8px 0;
+    }
+    .tp-brand {
+      display: inline-flex;
+      align-items: center;
+      color: var(--ink);
+      text-decoration: none;
       font-size: 19px;
       letter-spacing: -0.7px;
       font-weight: 750;
-      gap: 5px;
+      white-space: nowrap;
     }
-    nav img {
+    .tp-brand img {
       margin: -6px 0 0 -6px;
     }
-    nav span {
-      font-size: 13px;
-      letter-spacing: 0.3px;
-      font-weight: 550;
-      margin-left: 15px;
-      border-left: 1px solid #d8daea;
-      padding-left: 20px;
+    .go-app-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .go-app-nav a {
+      padding: 7px 10px;
+      border-radius: 7px;
+      color: var(--sub);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .go-app-nav a:hover { background: #f0eefb; color: var(--ink); }
+    .go-app-nav a[aria-current="page"] { background: #eeebff; color: #4839bd; }
+    .go-app-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 700px) {
+      .go-app-nav { flex-basis: 100%; order: 1; }
     }
     #update {
       margin-left: auto;
@@ -488,10 +510,10 @@
       #update {
         font-size: 10px;
       }
-      nav {
+      .tp-brand {
         font-size: 15px;
       }
-      nav img {
+      .tp-brand img {
         width: 35px;
       }
     }
@@ -505,10 +527,16 @@
     }
   </style>
   <header>
-    <nav>
-      <img src="logo.png" width="44" alt="" />Liquora AI<span
-        >TP Financials</span
-      ><small id="update"></small>
+    <div class="tp-header">
+      <a class="tp-brand" href="/" aria-label="Liquora 首页">
+        <img src="logo.png" width="44" alt="" />Liquora AI
+      </a>
+      <nav class="go-app-nav" aria-label="应用导航">
+        <a href="/">投资大师</a>
+        <a href="/yt/">YouTube 笔记</a>
+        <a href="/tp/" aria-current="page">TP Financial</a>
+      </nav>
+      <small id="update"></small>
       <button id="refresh" title="重新抓取财报，全站每小时最多一次">
         <svg
           width="14"
@@ -521,7 +549,7 @@
           <path d="M17 9A7 7 0 1 0 16 14M17 3V9H11" /></svg
         ><b>手动刷新</b>
       </button>
-    </nav>
+    </div>
     <div id="notice" role="status"></div>
   </header>
   <main>
