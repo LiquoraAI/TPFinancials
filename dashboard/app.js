@@ -351,3 +351,54 @@ $("cum").onclick = () => {
 };
 window.onresize = render;
 setup();
+
+$("refresh").onclick = async () => {
+  const button = $("refresh"),
+    notice = $("notice");
+  button.disabled = true;
+  button.querySelector("b").textContent = "刷新中";
+  notice.textContent = "正在核对最新财报，通常需要约一分钟。";
+  try {
+    const result = await fetch("refresh", {
+      method: "POST",
+      headers: { "X-TP-Refresh": "1" },
+    });
+    if (result.status === 409) {
+      notice.textContent = "已有刷新任务在运行，请稍后再试。";
+      return;
+    }
+    if (!result.ok && result.status !== 429) throw Error();
+    const res = await fetch("data.js", { cache: "no-store" });
+    if (!res.ok) throw Error();
+    const fresh = JSON.parse(
+      (await res.text()).replace(/^const snapshot=/, ""),
+    );
+    const changed = JSON.stringify(fresh.rows) !== JSON.stringify(rows);
+    const latest = $("period").value === periods[0];
+    Object.assign(snapshot, fresh);
+    rows.splice(0, rows.length, ...fresh.rows);
+    periods.splice(
+      0,
+      periods.length,
+      ...[...new Set(rows.map((r) => r.p))]
+        .filter((p) => p >= "20221")
+        .sort()
+        .reverse(),
+    );
+    if (latest) $("period").value = "";
+    setup();
+    notice.textContent =
+      result.status === 429
+        ? "已载入站内快照。全站每小时可抓取一次，约 " +
+          Math.ceil(Number(result.headers.get("Retry-After") || 3600) / 60) +
+          " 分钟后可重新抓取。"
+        : changed
+          ? "刷新完成，已载入最新财报。"
+          : "刷新完成，财报数据没有变化。";
+  } catch {
+    notice.textContent = "暂时无法完成刷新，已保留当前数据。请稍后再试。";
+  } finally {
+    button.disabled = false;
+    button.querySelector("b").textContent = "手动刷新";
+  }
+};

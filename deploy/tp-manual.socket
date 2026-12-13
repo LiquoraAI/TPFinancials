@@ -1,0 +1,12 @@
+[Unit]
+Description=Liquora TP on-demand refresh socket
+
+[Socket]
+ListenStream=/run/tp-manual.sock
+SocketUser=www-data
+SocketMode=0600
+Accept=yes
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target

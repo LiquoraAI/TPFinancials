@@ -451,13 +451,78 @@
         display: none;
       }
     }
+    #refresh {
+      margin-left: 8px;
+      padding: 6px 10px;
+      color: var(--accent);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    #refresh:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+    #refresh:disabled svg {
+      animation: spin 1.2s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    #notice:not(:empty) {
+      background: #efedff;
+      color: #3c378d;
+      padding: 10px 4%;
+      font-size: 13px;
+      text-align: center;
+    }
+    @media (max-width: 500px) {
+      #refresh {
+        font-size: 12px;
+        padding: 6px;
+        margin-left: 2px;
+      }
+      #update {
+        font-size: 10px;
+      }
+      nav {
+        font-size: 15px;
+      }
+      nav img {
+        width: 35px;
+      }
+    }
+    @media (max-width: 365px) {
+      #update {
+        display: none;
+      }
+      #refresh {
+        margin-left: auto;
+      }
+    }
   </style>
   <header>
     <nav>
       <img src="logo.png" width="44" alt="" />Liquora AI<span
         >TP Financials</span
       ><small id="update"></small>
+      <button id="refresh" title="重新抓取财报，全站每小时最多一次">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M17 9A7 7 0 1 0 16 14M17 3V9H11" /></svg
+        ><b>手动刷新</b>
+      </button>
     </nav>
+    <div id="notice" role="status"></div>
   </header>
   <main>
     <div class="row intro">

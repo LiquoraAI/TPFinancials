@@ -5,7 +5,7 @@ After=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/tp
-ExecStart=/usr/bin/python3 refresh.py
+ExecStart=/usr/bin/flock -w 600 state/refresh.lock /usr/bin/python3 refresh.py
 User=www-data
 Environment=TZ=Asia/Shanghai
 Environment=PYTHONDONTWRITEBYTECODE=1
@@ -13,4 +13,4 @@ ProtectSystem=strict
 ReadWritePaths=/opt/tp/state
 PrivateTmp=true
 NoNewPrivileges=yes
-TimeoutStartSec=600
+TimeoutStartSec=1200
