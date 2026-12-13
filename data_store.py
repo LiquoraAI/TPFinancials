@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-统一数据文件 data/financials.json 的读写。
+读写旧版 Flask 看板使用的 data/financials.json。线上看板的快照由 refresh.py 单独维护。
 包含：抓取元信息（是否成功、最后抓取时间/版本）、以及解析后的财务记录。
 """
 import json

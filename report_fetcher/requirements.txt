@@ -1,4 +1,4 @@
-# Use parent: pip install -r ../requirements.txt (from FinancePractice root)
+# PDF fetcher only. From the repository root, run python3 -m pip install -r report_fetcher/requirements.txt
 akshare>=1.12.0
 pandas>=1.3.0
 requests>=2.26.0

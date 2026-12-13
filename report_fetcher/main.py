@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """
+独立的 PDF 下载工具。线上看板更新入口为仓库根目录的 refresh.py。
 用 AKShare 抓取 5 家公司定期报告（巨潮 cninfo），下载 PDF 到 ./reports，生成 index.csv，支持增量更新。
 """
 import argparse
