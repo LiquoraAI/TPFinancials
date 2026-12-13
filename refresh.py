@@ -1,6 +1,6 @@
 """Build the static dashboard snapshot. Run from repository root."""
 import datetime, json, pathlib, re, math
-import requests
+import requests, time
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from report_fetcher.config import COMPANIES
@@ -13,13 +13,25 @@ tables = {
     'RPT_DMSK_FN_BALANCE': 'TOTAL_ASSETS TOTAL_EQUITY INVENTORY ACCOUNTS_RECE',
     'RPT_DMSK_FN_INCOME': 'SALE_EXPENSE MANAGE_EXPENSE'
 }
+def get_json(url, params):
+    for attempt in range(3):
+        try:
+            response = s.get(url, params=params, timeout=(8, 35))
+            response.raise_for_status()
+            return response.json()
+        except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError, ValueError):
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+
+
 def fetch(name, code):
     rows = {}
     for table, fields in tables.items():
         for page in range(1, 11):
-            res = s.get('https://datacenter-web.eastmoney.com/api/data/v1/get', params=dict(
-                reportName=table, columns='ALL', filter=f'(SECURITY_CODE="{code}")',
-                pageNumber=page,pageSize=32, sortColumns='REPORT_DATE', sortTypes=-1), timeout=20).json()
+            res = get_json('https://datacenter-web.eastmoney.com/api/data/v1/get', params=dict(
+                reportName=table, columns='REPORT_DATE,NOTICE_DATE,' + fields.replace(' ', ','), filter=f'(SECURITY_CODE="{code}")',
+                pageNumber=page,pageSize=32, sortColumns='REPORT_DATE', sortTypes=-1))
             if not res.get("result"): raise ValueError((table,res.get("message")))
             for r in res['result']['data']:
                 date = r['REPORT_DATE']
@@ -29,8 +41,8 @@ def fetch(name, code):
                 item.update({f:r[f] for f in fields.split()})
             if page>=res['result']['pages'] or date<'2021': break
     for page in range(1,11):
-        docs = s.get('https://np-anotice-stock.eastmoney.com/api/security/ann', params=dict(
-            sr=-1,page_size=100,page_index=page,ann_type='A',stock_list=code,f_node=1),timeout=20).json()['data']['list']
+        docs = get_json('https://np-anotice-stock.eastmoney.com/api/security/ann', params=dict(
+            sr=-1,page_size=100,page_index=page,ann_type='A',stock_list=code,f_node=1))['data']['list']
         for doc in docs:
             m = re.search(r'(20\d\d)年?第?(一季度|半年度|三季度|年度)报告(?:[（(].*版[）)])?$',doc['title'])
             if m:
