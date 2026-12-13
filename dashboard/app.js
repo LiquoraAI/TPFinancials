@@ -95,6 +95,27 @@ const adjusted = (r) =>
   ["00301020242", "00301020243", "00301020224", "30111020224"].includes(
     r.code + r.p,
   );
+// Shared monotone cubic for equally spaced periods. Break at missing data.
+function curve(points) {
+  const delta = (i) => points[i + 1]?.[1] - points[i]?.[1];
+  function tangent(i) {
+    const a = delta(i - 1),
+      b = delta(i);
+    if (!Number.isFinite(a)) return b;
+    if (!Number.isFinite(b)) return a;
+    return a * b > 0 ? (2 * a * b) / (a + b) : 0;
+  }
+  return points
+    .map((point, i) => {
+      if (!point) return "";
+      const prev = points[i - 1];
+      if (!prev) return "M" + point;
+      const dx = (point[0] - prev[0]) / 3;
+      return `C${prev[0] + dx},${prev[1] + tangent(i - 1) / 3} ${point[0] - dx},${point[1] - tangent(i) / 3} ${point}`;
+    })
+    .join(" ");
+}
+
 function render() {
   const p = $("period").value,
     active = names.filter((n) => selected.has(n));
@@ -159,7 +180,7 @@ function render() {
       metric === i
         ? "#fff"
         : { 0: colors[0], 2: colors[1], 5: colors[2], 6: colors[3] }[i];
-    const d = "M" + path.join(" L");
+    const d = curve(path);
     return `<svg viewBox="0 0 100 44" aria-hidden="true"><defs><linearGradient id="s${i}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".26"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}V44H3Z" fill="url(#s${i})"/><path d="${d}" stroke="${c}" stroke-width="2.3" stroke-linejoin="round" fill="none"/><circle cx="97" cy="${path.at(-1)[1]}" r="2.8" fill="${c}"/></svg>`;
   }
   $("summary").innerHTML = [0, 2, 5, 6]
@@ -309,10 +330,12 @@ function chart(active, p) {
   });
   series.forEach((vs, j) => {
     const c = color(active[j]);
+    const line = curve(
+      vs.map((v, i) => (Number.isFinite(v) ? [x(i), y(v)] : null)),
+    );
+    svg += `<path d="${line}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`;
     vs.forEach((v, i) => {
       if (!Number.isFinite(v)) return;
-      if (Number.isFinite(vs[i - 1]))
-        svg += `<path d="M${x(i - 1)} ${y(vs[i - 1])}L${x(i)} ${y(v)}" stroke="${c}" stroke-width="2.5"/>`;
       svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${c}" stroke="white"/>`;
     });
   });
