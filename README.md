@@ -1,15 +1,58 @@
 # Liquora AI · TP Financials
 
-[在线财报对比](https://go.liquora.ai/tp/) · 五家 A 股电商代运营公司，支持单季度、累计、历年同期、公司筛选、公告原文和 CSV。
+**[打开在线看板 ↗](https://go.liquora.ai/tp/)**　·　[手机预览](#手机预览)　·　[部署与维护](docs/deployment.md)
 
-直接打开 dashboard/index.html。更新数据需 Python 3 和 requests，在仓库根目录运行 `python3 refresh.py`。旧版 Flask、PDF 解析器和模拟数据仅供历史参考，生产页面不依赖它们。
+把五家电商代运营（TP）上市公司的财报放在一起看。选定报告期，就能比较各家的收入规模、盈利能力和现金流，也能沿着趋势图回看历年同期表现。
 
-## 数据
-公司来自 report_fetcher/config.py。东方财富数据中心提供主要指标、现金流量表、资产负债表和利润表，公告接口以证券代码和报告期匹配 PDF。2021 年为同比基期，页面从 2022 年起显示。同比用差额除以上年同期绝对值，单季流量用年内累计差分，费用率及利润率按对应期间重新计算。指标含公司其他业务。数据源可能追溯调整，2026 年 12 月初次核对发现的差异已链接到次年报告。
+[![桌面端看板，展示 2026 年前三季度的汇总指标、历年同期营收走势、公司排名与财务明细](docs/screenshots/overview.png)](https://go.liquora.ai/tp/)
 
-## 生产
-/opt/tp 下保留 dashboard、report_fetcher/config.py 和 refresh.py。创建 www-data 可写的 state 目录，首次复制 dashboard/data.js 到 state/data.js。将 deploy 下的 service、timer 安装至 /etc/systemd/system，执行 systemctl daemon-reload、systemctl start tp-refresh.service，检查日志后执行 systemctl enable --now tp-refresh.timer。每年北京时间 5 月 2 日（上年年报和当年一季报）、9 月 2 日（半年报）、11 月 2 日（三季报）09:00 各检查一次。数据完整性校验通过才原子替换快照。失败检查 journalctl -u tp-refresh.service，需要补录迟发报告或重试时执行 systemctl start tp-refresh.service。
+## 从一个问题开始
 
-备份现有站点配置，在 go.liquora.ai 的 HTTPS server 内 include deploy/tp.conf 的绝对路径。nginx -t 成功后平滑重载。回退时取消 include 并校验重载，停用 tp-refresh.timer。
+| 想了解什么 | 在看板里怎么查 |
+| --- | --- |
+| 哪家公司营收最高，哪家增长最快？ | 查看营业收入排名，再点击明细表的「营收同比」表头排序。 |
+| 毛利率改善发生在哪个季度？ | 切换到「单季度」，选择「毛利率」，沿曲线查看最近八个季度的数值。 |
+| 利润增长有没有带来现金流？ | 依次点击「归母净利润合计」和「经营现金流净额合计」，对照同一组公司的走势。 |
+| 想核对数字或继续分析？ | 点击公司名旁的「原文」打开财报 PDF，或用「导出 CSV」下载当前筛选结果。 |
 
-手动刷新通过同源 POST /tp/refresh 触发，公开访问，全站一小时最多一次抓取尝试，间隔内返回 429 和 Retry-After。定时任务与手动刷新共用 flock 文件锁。手动任务失败时保留现有快照。将 manual.py 放到 /opt/tp，安装 deploy/tp-manual.socket 和 deploy/tp-manual@.service 至 /etc/systemd/system，执行 systemctl daemon-reload 和 systemctl enable --now tp-manual.socket。仅在有请求时启动处理进程。
+## 手机预览
+
+下图展示 2026 年第三季度单季毛利率。左图看走势，右图看排名和同比变化。
+
+<p>
+  <img src="docs/screenshots/quarter.png" width="38%" alt="手机端单季度汇总指标和毛利率走势">
+  <img src="docs/screenshots/reports.png" width="38%" alt="手机端毛利率排名、同比变化和财报原文入口">
+</p>
+
+## 覆盖范围与口径
+
+- **公司**　若羽臣（003010）、丽人丽妆（605136）、壹网壹创（300792）、青木科技（301110）、凯淳股份（301001）。
+- **报告期**　从 2022 年一季报开始，覆盖一季报、半年报、三季报和年报。2021 年数据用于计算同比。
+- **指标**　累计口径提供 17 项指标。单季度提供 15 项，暂不展示加权 ROE 和总资产周转率。资产负债类指标取期末值。
+- **数据来源**　东方财富数据中心及上市公司定期报告。合并报表包括自有品牌等业务，各公司的经销和服务费收入确认方式可能不同，比较营收时建议同时看毛利率。
+
+<details>
+<summary>计算方式与历史调整</summary>
+
+单季度收入、利润和现金流取年内累计差额，第四季度取全年减去前三季度。同比增幅为本期与上年同期的差额除以上年同期绝对值，基数为零或缺少数据时显示「—」。整体归母净利率用所选且已披露公司的归母净利润合计除以营业收入合计。
+
+若羽臣 2022 年报、2024 年半年报和三季报，以及青木科技 2022 年报的部分数据采用次年报告列示的同期值。可点击「调整后」复核。
+
+</details>
+
+## 数据更新
+
+线上看板每年北京时间 **5 月 2 日、9 月 2 日、11 月 2 日上午 9 点**检查新报告。首次检查合并上年年报和当年一季报。需要提前查看或补录迟发报告时，点击右上角「手动刷新」。全站每小时最多手动抓取一次，校验失败时保留上次成功的快照。
+
+## 本地查看
+
+下载仓库后，用浏览器打开 [dashboard/index.html](dashboard/index.html) 即可查看随仓库提供的快照。最新数据和手动刷新功能请使用 [go.liquora.ai/tp/](https://go.liquora.ai/tp/)。
+
+在仓库根目录运行以下命令可更新本地快照。
+
+```bash
+python3 -m pip install requests
+python3 refresh.py
+```
+
+公司清单位于 [report_fetcher/config.py](report_fetcher/config.py)。旧版 Flask 服务、PDF 解析器和模拟数据仅供历史参考，线上看板不依赖它们。
