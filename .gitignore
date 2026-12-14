@@ -25,3 +25,4 @@ report_fetcher/failed.csv
 *.swp
 .DS_Store
 Thumbs.db
+/state/

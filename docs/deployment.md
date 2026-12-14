@@ -14,3 +14,18 @@
 失败时检查 `journalctl -u tp-refresh.service` 和 `journalctl -u 'tp-manual@*'`。需要补录时执行 `systemctl start tp-refresh.service`。
 
 如需撤下整个看板，恢复原站点配置，确认 `nginx -t` 通过后平滑重载，再执行 `systemctl disable --now tp-refresh.timer tp-manual.socket`。
+
+## 公告栏
+
+在 /opt/tp 安装 announcements.py、VERSION、dashboard/announcements.js 和新版首页。需要 requests 及 poppler-utils 提供的 pdftotext。首次部署用仓库的 dashboard/announcements.json 初始化 www-data 可写的 state/announcements.json。线上 dashboard/announcements.json 是指向 ../state/announcements.json 的软链接，升级保留链接和快照。
+
+将 deploy/tp-announcements.service 和 deploy/tp-announcements.timer 安装到 /etc/systemd/system/ 后执行以下命令。
+
+```sh
+systemctl daemon-reload
+systemctl start tp-announcements.service
+systemctl enable --now tp-announcements.timer
+systemctl list-timers tp-announcements.timer
+```
+
+独立任务每天北京时间 22 点检查东方财富公告列表，以展示时间回溯两个自然月，按公司代码与公告编号去重。复用已生成摘要，新公告从 PDF 提取关键句，无法提取时使用标题概述。列表请求失败或缺少窗口内已收录记录时保留上次快照，使用 journalctl -u tp-announcements.service 排查。停用时执行 systemctl disable --now tp-announcements.timer。

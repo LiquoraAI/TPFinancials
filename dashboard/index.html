@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-  <meta charset="utf-8" /><meta
+  <meta name="version" content="1.0.1" /><meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>TP 财报观察 · Liquora AI</title
@@ -525,6 +525,27 @@
         margin-left: auto;
       }
     }
+    #notices { margin-top: 18px; }
+    #noticeList { margin: 12px 0 0; padding: 0; list-style: none; }
+    #noticeList li {
+      display: grid;
+      grid-template-columns: 102px 72px 1fr auto;
+      align-items: baseline;
+      gap: 12px;
+      padding: 13px 0;
+      border-top: 1px solid var(--line);
+      line-height: 1.65;
+    }
+    #noticeList time { color: var(--sub); font-size: 13px; }
+    #noticeList a { color: var(--accent); text-decoration: none; }
+    #noticeList a:hover { text-decoration: underline; }
+    #noticeToggle { margin-top: 6px; }
+    #noticeToggle[hidden] { display: none; }
+    @media (max-width: 700px) {
+      #noticeList li { grid-template-columns: auto 1fr auto; gap: 5px 10px; }
+      #noticeList span { grid-row: 2; grid-column: 1 / -1; }
+      #noticeList a { grid-column: 3; grid-row: 1; }
+    }
   </style>
   <header>
     <div class="tp-header">
@@ -602,6 +623,17 @@
       </div>
       <div class="scroll"><table id="grid"></table></div>
     </section>
+    <section id="notices" aria-labelledby="noticeTitle">
+      <div class="row">
+        <h2 id="noticeTitle">公告栏</h2>
+        <select id="noticeCompany" aria-label="按公司筛选公告" hidden>
+          <option value="">全部公司</option>
+        </select>
+      </div>
+      <small id="noticeStatus" role="status">正在读取公告…</small>
+      <ul id="noticeList"></ul>
+      <button id="noticeToggle" type="button" aria-controls="noticeList" hidden></button>
+    </section>
     <footer>
       <details>
         <summary>数据来源与计算口径</summary>
@@ -619,4 +651,5 @@
   </main>
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="announcements.js"></script>
 </html>
