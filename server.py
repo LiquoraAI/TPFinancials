@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 主面板统一服务：同时提供看板静态页面 + 数据维护 API。
-运行后访问 http://127.0.0.1:5000 即可使用看板与「数据维护」Tab，无需单独起 report_fetcher 服务。
+运行后访问 http://127.0.0.1:5000 可查看本地看板快照。
 """
 import os
 import sys
@@ -13,12 +13,12 @@ REPORT_FETCHER_DIR = PROJECT_ROOT / "report_fetcher"
 
 def create_app():
     try:
-        from flask import Flask, send_from_directory, jsonify
+        from flask import Flask, jsonify, redirect
     except ImportError:
         print("请安装: pip install flask", file=sys.stderr)
         sys.exit(1)
 
-    app = Flask(__name__, static_folder=str(PROJECT_ROOT), static_url_path="")
+    app = Flask(__name__, static_folder=str(PROJECT_ROOT / "dashboard"), static_url_path="/dashboard")
 
     # ---------- 数据 API（供看板与数据维护使用）----------
     @app.route("/api/data", methods=["GET"])
@@ -30,7 +30,7 @@ def create_app():
         except Exception as e:
             return jsonify({"error": str(e), "fetch_meta": {}, "records": []}), 500
 
-    # ---------- 数据维护 API（须在 catch-all 之前注册）----------
+    # ---------- 数据维护 API----------
     @app.route("/api/log", methods=["GET"])
     def api_log():
         cwd = os.getcwd()
@@ -225,11 +225,7 @@ def create_app():
     # ---------- 看板静态页面 ----------
     @app.route("/")
     def index():
-        return send_from_directory(PROJECT_ROOT, "index.html")
-
-    @app.route("/<path:path>")
-    def static_file(path):
-        return send_from_directory(PROJECT_ROOT, path)
+        return redirect("/dashboard/index.html")
 
     return app
 
@@ -237,5 +233,5 @@ def create_app():
 if __name__ == "__main__":
     app = create_app()
     port = int(os.environ.get("PORT", 5000))
-    print(f"主面板已集成数据维护，访问 http://127.0.0.1:{port}")
+    print(f"本地看板快照，访问 http://127.0.0.1:{port}")
     app.run(host="0.0.0.0", port=port, debug=False)

@@ -48,7 +48,7 @@
 
 ## 本地查看
 
-下载仓库后，用浏览器打开 [dashboard/index.html](dashboard/index.html) 即可查看随仓库提供的快照。最新数据和手动刷新功能请使用 [go.liquora.ai/tp/](https://go.liquora.ai/tp/)。
+将下载的 ZIP 解压到新目录，用浏览器打开 **[dashboard/index.html](dashboard/index.html)** 即可查看本地快照，无需启动服务。最新数据和手动刷新功能请使用 [go.liquora.ai/tp/](https://go.liquora.ai/tp/)。
 
 在仓库根目录运行以下命令可更新本地快照。
 
